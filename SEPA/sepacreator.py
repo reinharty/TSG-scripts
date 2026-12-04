@@ -13,7 +13,7 @@ class SEPACreator:
     # depends on format and positions of columns in input file
     quartal_dict = {1:7, 2:9, 3:11, 4:13}
     abteilungen_dict = {"Abteilung BA": "Basketball", "Abteilung FU": "Fussball", "Abteilung HO": "Hockey",
-                        "Abteilung LA": "Leichtathletik", "Abteilung TT": "Tischtennis", "Abteilung TU": "Turnen", "Gesamtverein": "Gesamtverein"}
+                        "Abteilung LA": "Leichtathletik", "Abteilung TT": "Tischtennis", "Abteilung TU": "Turnen", "Kurse": "Kurse", "FU-Aushilfe": "FU"}
 
     config = abteilung = timestamp = input_excel_file = output_names_file = None
     row_list = []
@@ -51,7 +51,7 @@ class SEPACreator:
             iban = self.input_excel_file.iloc[i,1]
             if a != 0 and pd.notna(a) and pd.notna(iban) and (iban != "mit Lizenz" or iban != "ohne Lizenz") and iban != "IBAN" and ("Zwischensumme" not in self.input_excel_file.iloc[i,0]):
                 #zum aufrunden
-                a = ceil(a * 100) / 100.0
+                a = ceil(round(a * 100, 6)) / 100.0  # round first: 1.1*100 = 110.00000000000001
                 self.row_list.append((abteilung, self.input_excel_file.iloc[i,0], iban, str(self.input_excel_file.iloc[i,2]).upper(), a))
 
     def createPaymentsDataFrame(self):
