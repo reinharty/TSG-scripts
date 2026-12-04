@@ -3,15 +3,16 @@ from datetime import datetime
 
 # Identifiziere ausgetretene Mitglieder die in der App noch Mitglied sind, um diese auf Nichtmitglied umzustellen.
 
-dfApp = pd.read_excel(r'C:\Users\Yorrick\IdeaProjects\rewrite\app-austritte\App-Users.xlsx', sheet_name = r'Mitgliederverzeichnis')
-dfAus = pd.read_csv(r'C:\Users\Yorrick\IdeaProjects\rewrite\app-austritte\austritte.csv', sep=";")
+dfApp = pd.read_excel(r'App-Users.xlsx', sheet_name = r'Mitgliederverzeichnis')
+dfAus = pd.read_csv(r'austritte.csv', sep=";")
 dfOut = pd.DataFrame(columns = ['nr', 'mail'])
 
 setApp = set()
 setAus = set()
 
 for i in range(0, len(dfApp)):
-    mitgliedsnummer = dfApp.iloc[i,26]
+    mitgliedsnummer = dfApp.iloc[i,29]
+    print(mitgliedsnummer)
 
     if (pd.notnull(mitgliedsnummer)):
         setApp.add(int(mitgliedsnummer))
