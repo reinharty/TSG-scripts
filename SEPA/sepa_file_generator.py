@@ -3,6 +3,7 @@ import pandas as pd
 import datetime
 import configuration
 from schwifty import *
+from xml.sax.saxutils import escape
 
 class SEPAPaymentGenerator:
  #todo alles mit config ersetzen
@@ -44,9 +45,9 @@ class SEPAPaymentGenerator:
         now = now2.strftime("%Y-%m-%dT%H:%M:%S")
         text = '<?xml version="1.0" encoding="UTF-8"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03"><CstmrCdtTrfInitn><GrpHdr>\n'
         text += '<MsgId>Proficash-' + now + '</MsgId><CreDtTm>' + now + '</CreDtTm><NbOfTxs>' + str(self.numLines) + '</NbOfTxs><CtrlSum>'+ str(self.summe) +'</CtrlSum>\n'
-        text += '<InitgPty><Nm>' + self.config.iban_name + '</Nm></InitgPty></GrpHdr><PmtInf><PmtInfId>Proficash-' + now + '</PmtInfId><PmtMtd>TRF</PmtMtd><BtchBookg>true</BtchBookg>'
+        text += '<InitgPty><Nm>' + escape(self.config.iban_name) + '</Nm></InitgPty></GrpHdr><PmtInf><PmtInfId>Proficash-' + now + '</PmtInfId><PmtMtd>TRF</PmtMtd><BtchBookg>true</BtchBookg>'
         text += '<NbOfTxs>' + str(self.numLines) + '</NbOfTxs><CtrlSum>' + str(self.summe) + '</CtrlSum>'
-        text += '<PmtTpInf><InstrPrty>NORM</InstrPrty><SvcLvl><Cd>SEPA</Cd></SvcLvl></PmtTpInf><ReqdExctnDt>' + now2.strftime("%Y-%m-%d") + '</ReqdExctnDt><Dbtr><Nm>' + self.config.iban_name + '</Nm></Dbtr><DbtrAcct><Id><IBAN>' + self.config.iban + '</IBAN></Id></DbtrAcct><DbtrAgt><FinInstnId><BIC>' + self.config.bic + '</BIC></FinInstnId></DbtrAgt><ChrgBr>SLEV</ChrgBr>\n'
+        text += '<PmtTpInf><InstrPrty>NORM</InstrPrty><SvcLvl><Cd>SEPA</Cd></SvcLvl></PmtTpInf><ReqdExctnDt>' + now2.strftime("%Y-%m-%d") + '</ReqdExctnDt><Dbtr><Nm>' + escape(self.config.iban_name) + '</Nm></Dbtr><DbtrAcct><Id><IBAN>' + self.config.iban + '</IBAN></Id></DbtrAcct><DbtrAgt><FinInstnId><BIC>' + self.config.bic + '</BIC></FinInstnId></DbtrAgt><ChrgBr>SLEV</ChrgBr>\n'
 
         for i in range(0, self.numLines):
             self.name = self.df.iloc[i, 1]
@@ -55,14 +56,17 @@ class SEPAPaymentGenerator:
             self.betrag = self.df.iloc[i, 4]
 
             print(self.name)
-            IBAN(self.iban).validate(True)
+            iban = IBAN(self.iban)
+            iban.validate(True)
+            self.iban = iban.compact  # no spaces, uppercase - banks reject anything else
             BIC(self.bic).validate()
+            self.name = escape(str(self.name))
 
             text += '<CdtTrfTxInf><PmtId><InstrId>' + str(self.counter+1) + \
                     '</InstrId><EndToEndId>NOTPROVIDED</EndToEndId></PmtId><Amt><InstdAmt Ccy="EUR">' + \
                     "{:.2f}".format(float(self.betrag)) + '</InstdAmt></Amt><CdtrAgt><FinInstnId><BIC>' + \
                     self.bic + '</BIC></FinInstnId></CdtrAgt><Cdtr><Nm>' + self.name +'</Nm></Cdtr><CdtrAcct><Id><IBAN>' \
-                    + self.iban +'</IBAN></Id></CdtrAcct><RmtInf><Ustrd>'+self.config.iban_message+' '+str(self.config.quarter)+'</Ustrd></RmtInf></CdtTrfTxInf>\n'
+                    + self.iban +'</IBAN></Id></CdtrAcct><RmtInf><Ustrd>'+escape(self.config.iban_message)+' '+str(self.config.quarter)+'</Ustrd></RmtInf></CdtTrfTxInf>\n'
             self.counter += 1
 
         text += '</PmtInf></CstmrCdtTrfInitn></Document>'
