@@ -79,11 +79,12 @@ class SEPACreator:
     def createZip(self):
         try:
             os.remove("Überweisungen_Übungsleiter.zip") #remove zip of a prior run
-        finally:
-            zipadd("Überweisungen_Übungsleiter.zip", self.sepafile_name)
-            zipadd("Überweisungen_Übungsleiter.zip", self.output_names_file)
-            zipadd("Überweisungen_Übungsleiter.zip", "Begleitzettel.xlsx")
-            print("Created Überweisungen_Übungsleiter.zip")
+        except FileNotFoundError:
+            pass
+        zipadd("Überweisungen_Übungsleiter.zip", self.sepafile_name)
+        zipadd("Überweisungen_Übungsleiter.zip", self.output_names_file)
+        zipadd("Überweisungen_Übungsleiter.zip", "Begleitzettel.xlsx")
+        print("Created Überweisungen_Übungsleiter.zip")
 
     def run(self):
         self.createListOfRows()
