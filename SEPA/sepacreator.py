@@ -63,8 +63,8 @@ class SEPACreator:
     def createUebungsleiterliste(self):
         self.output_names_file = "" + self.timestamp + "-" + self.config.output_names_file +".xlsx"
 
-        # Zeilen herausfiltern, bei denen 'Abteilung' == 'Gesamtverein' ist
-        df_filtered = self.dataFramePayments[self.dataFramePayments['Abteilung'] != 'Gesamtverein']
+        # Zeilen herausfiltern, bei denen 'Abteilung' == 'FU-Aushilfe' ist
+        df_filtered = self.dataFramePayments[self.dataFramePayments['Abteilung'] != 'FU-Aushilfe']
         df_filtered.to_excel(self.output_names_file, index=False, columns=['Abteilung', 'Name'], engine='xlsxwriter')
 
     def createSEPAxml(self):
