@@ -13,4 +13,8 @@ Dictionary quartal_dict must be adjusted to point to the correct columns for eac
 Dictionary abteilungen_dict must be adjusted if number or names of departments change.
 
 ## Usage
-Run main.py and fill input prompt with number of the to-be processed quarter and filename.
+Run from inside the SEPA folder:
+
+    python main.py -q <quarter 1-4> -f <input file>
+
+Example: `python main.py -q 4 -f 2026-Q4.xlsx`

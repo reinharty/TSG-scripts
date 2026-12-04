@@ -16,7 +16,7 @@ Python 3 with `pandas`, `openpyxl`/`xlrd` (Excel reading), `xlsxwriter` (Excel w
 ## Modules
 
 ### `SEPA/`: quarterly trainer payments as a SEPA bank file
-Entry point: `SEPA/main.py`. It prompts for the quarter and the input Excel filename, then runs `SEPACreator.run()`.
+Entry point: `SEPA/main.py`. Call it as `python main.py -q <1-4> -f <input.xlsx>` (argparse; both arguments are required), then it runs `SEPACreator.run()`.
 
 - `configuration.py`: `Configuration` loads `secrets.json` (bank IBAN/BIC/account name, payment message, sheet name, output name, input/output paths). `secrets.json` is gitignored; `secrets-example.json` is the template. **Never commit real bank data.**
 - `sepacreator.py`: `SEPACreator` reads the input sheet and walks the rows from index 2 onward. Department header rows are mapped through `abteilungen_dict`, and the amount column for the chosen quarter comes from `quartal_dict` (quarter → column index). Rows with no IBAN, a zero amount, header rows or "Zwischensumme" rows are skipped, and amounts are rounded up to whole cents. It then writes:
